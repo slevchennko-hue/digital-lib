@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Електронний каталог</title>
+
+<style>
+body{
+  font-family: Arial;
+  background:#eef2f5;
+  margin:0;
+}
+
+header{
+  background:#1f3b4d;
+  color:white;
+  padding:20px;
+  text-align:center;
+}
+
+.container{
+  width:85%;
+  margin:20px auto;
+  background:white;
+  padding:20px;
+  border-radius:12px;
+}
+
+input,select,button{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  font-size:15px;
+}
+
+button{
+  background:#1f3b4d;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+
+.card{
+  background:#f3f3f3;
+  padding:15px;
+  margin-top:10px;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.card:hover{
+  background:#e0e0e0;
+}
+
+#docView{
+  display:none;
+  padding:10px;
+}
+
+.back{
+  background:#444;
+  margin-top:10px;
+}
+
+.badge{
+  display:inline-block;
+  padding:3px 8px;
+  background:#1f3b4d;
+  color:white;
+  border-radius:5px;
+  font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Електронний каталог АБІС Koha</h1>
+<p>Digital Library System</p>
+</header>
+
+<div class="container">
+
+<div id="catalog">
+
+<input id="search" placeholder="Пошук за назвою або автором">
+
+<select id="category">
+  <option value="">Всі розділи</option>
+  <option>Історія</option>
+  <option>Математика</option>
+  <option>Фізика</option>
+  <option>Хімія</option>
+  <option>Архівна справа</option>
+</select>
+
+<button onclick="searchDocs()">Пошук</button>
+
+<div id="results"></div>
+
+</div>
+
+<div id="docView"></div>
+
+</div>
+
+<script>
+
+const docs = [
+{
+id:1,
+title:"Історія України 7 клас",
+author:"Гісем / Галімов",
+category:"Історія",
+year:2024,
+desc:"Підручник з історії України.",
+file:"https://example.com/history.pdf"
+},
+{
+id:2,
+title:"Вища математика",
+author:"Олена Коваль",
+category:"Математика",
+year:2019,
+desc:"Основи вищої математики.",
+file:"https://example.com/math.pdf"
+},
+{
+id:3,
+title:"Фізика 1 курс",
+author:"Сергій Кравець",
+category:"Фізика",
+year:2022,
+desc:"Механіка та електрика.",
+file:"https://example.com/physics.pdf"
+},
+{
+id:4,
+title:"Архівна справа України",
+author:"Марія Ткаченко",
+category:"Архівна справа",
+year:1998,
+desc:"Основи архівування документів.",
+file:"https://example.com/archive.pdf"
+}
+];
+
+function searchDocs(){
+
+let q = document.getElementById("search").value.toLowerCase();
+let cat = document.getElementById("category").value;
+
+let res = document.getElementById("results");
+res.innerHTML="";
+
+let filtered = docs.filter(d=>{
+return (
+d.title.toLowerCase().includes(q) ||
+d.author.toLowerCase().includes(q)
+)
+&& (cat==="" || d.category===cat);
+});
+
+if(filtered.length===0){
+res.innerHTML="Нічого не знайдено";
+return;
+}
+
+filtered.forEach(d=>{
+res.innerHTML += `
+<div class="card" onclick="openDoc(${d.id})">
+<h3>${d.title}</h3>
+<p><span class="badge">${d.category}</span> | ${d.year}</p>
+<p>${d.author}</p>
+</div>
+`;
+});
+}
+
+function openDoc(id){
+
+let doc = docs.find(d=>d.id==id);
+
+document.getElementById("catalog").style.display="none";
+document.getElementById("docView").style.display="block";
+
+document.getElementById("docView").innerHTML=`
+<h2>${doc.title}</h2>
+
+<p><b>Автор:</b> ${doc.author}</p>
+<p><b>Розділ:</b> ${doc.category}</p>
+<p><b>Рік:</b> ${doc.year}</p>
+
+<hr>
+
+<p>${doc.desc}</p>
+
+<button onclick="window.open('${doc.file}','_blank')">
+📄 Відкрити документ
+</button>
+
+<br>
+
+<button class="back" onclick="back()">
+← Назад
+</button>
+`;
+}
+
+function back(){
+document.getElementById("catalog").style.display="block";
+document.getElementById("docView").style.display="none";
+}
+
+searchDocs();
+
+</script>
+
+</body>
+</html>
